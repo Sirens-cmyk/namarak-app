@@ -41,7 +41,11 @@ Tenant & Access    Commerce & Billing    Theme Engine
 
 ## 3. Application modules
 
-### Nemara Core
+### Nemara Core — incumbent parent store
+The existing `nemara-store-demo` application is the starting product and parent-store engine. Preserve its existing commerce, product, order, settings, category, blog, banner, advertising, product-interaction and support capabilities. The existing database inventory includes `products`, `categories`, `orders`, `order_items`, `store_settings`, `store_admins`, `blog_posts`, `banners`, `ad_campaigns`, `product_interactions`, `support_conversations` and `support_messages`.
+
+The platform parent storefront is the public acquisition and sales surface for Nemara plans and themes. Customer stores are provisioned from this engine as isolated tenant instances; they are not separate unrelated products. Existing parent-store data and tenant-store data must be explicitly distinguished.
+
 - Tenant/store provisioning and onboarding
 - Store members, roles and invitations
 - Product catalog, categories, variants, inventory and media
@@ -81,6 +85,8 @@ Tenant & Access    Commerce & Billing    Theme Engine
 
 ## 4. Multi-tenant model
 
+The existing parent store remains the platform's own store and sales portal. Customer stores are separate tenant instances provisioned by Nemara Core. The parent store must never accidentally read or expose customer tenant data.
+
 A store is a tenant. Tenant-owned business records include `store_id`. A user can belong to multiple stores through `store_members`.
 
 Initial roles:
@@ -91,6 +97,9 @@ Initial roles:
 Authorization is enforced at the server boundary and with PostgreSQL RLS. A request must establish the active store and verify membership before reading or mutating tenant data. A slug or custom domain is a routing hint, never proof of access.
 
 ## 5. Core data domains
+
+### Existing parent-store capabilities to preserve
+The current schema is a feature-bearing store application, not an empty demo. Preserve and adapt its product/category catalog, order management, store settings, blog publishing, banners, ad campaigns, product interaction analytics and support conversations/messages. Before introducing tenant IDs, classify each existing row as platform-parent data or customer-tenant data; existing rows belong to the parent store unless an explicit audited migration says otherwise.
 
 ### Identity and tenants
 - profiles
@@ -209,4 +218,4 @@ The initial implementation can use path-based routing locally; wildcard and cust
 
 ## 11. Environments
 
-Separate development, staging and production environments. The existing `nemara-store-demo` Supabase project is retained as a prototype and is not modified by this architecture document. A clean platform database must be explicitly selected/created before production migrations are applied.
+Separate development, staging and production environments. The existing `nemara-store-demo` Supabase project is the **incumbent Nemara parent-store platform** and must be preserved as the starting point. Its current schema and features are inventoried before any migration. It is not discarded or replaced by a parallel store builder. First introduce a compatibility/adaptation layer, then add tenant ownership and theme-installation capabilities through additive, reversible migrations. A separate staging clone should be used for testing; production changes require backup, migration review and tenant-isolation tests.
